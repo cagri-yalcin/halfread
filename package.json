@@ -1,0 +1,11 @@
+{
+  "name": "halfread",
+  "version": "0.1.0",
+  "description": "bcrypt reads 72 bytes and no more. How much of the password is left? Follows eleven real libraries.",
+  "type": "module",
+  "bin": { "halfread": "bin/halfread.mjs" },
+  "files": ["bin", "site/bcrypt.js"],
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}

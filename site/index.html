@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HalfRead: how much of the password does bcrypt read?</title>
+<meta name="description" content="bcrypt reads 72 bytes and no more. See what is left of the password when your code puts something in front of it, and what eleven libraries do with the rest.">
+<meta property="og:title" content="bcrypt stopped reading before your password began.">
+<meta property="og:description" content="It reads 72 bytes and no more. See how much of the password is left.">
+<meta property="og:image" content="https://cagri-yalcin.github.io/halfread/card.png">
+<meta property="og:url" content="https://cagri-yalcin.github.io/halfread/">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M0 0h16v16H0z' fill='%236d1420'/%3E%3Cpath d='M1 5h4v6H1zM6 5h4v6H6z' fill='%23fff'/%3E%3Cpath d='M12.5 5.5h3v5h-3z' fill='none' stroke='%23ffb3a8'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>bcrypt stopped reading before your password began.</h1>
+  <p class="lead">bcrypt reads 72 bytes and no more. If your code puts a user id, a name or a secret in front of the password, the password can fall off the end. Then a wrong one opens the account too.</p>
+</header>
+<main>
+  <div id="tape" aria-hidden="true"></div>
+  <section class="first" aria-labelledby="answer">
+    <h2 id="answer" aria-live="polite"></h2>
+    <p id="why"></p>
+  </section>
+  <form id="ask">
+    <div><label for="before">What your code puts in front</label>
+      <input id="before" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="nothing"></div>
+    <div><label for="password">A password <span>(make one up)</span></label>
+      <input id="password" spellcheck="false" autocapitalize="off" autocomplete="off"></div>
+    <div><label for="first">Before bcrypt</label>
+      <select id="first"><option value="none">nothing else</option><option value="hex">SHA-256 as hex</option><option value="base64">SHA-256 as base64</option><option value="raw">SHA-256 as raw bytes</option></select></div>
+    <p class="try">Or try
+      <button type="button" data-n="long">a long password</button>
+      <button type="button" data-n="emoji">a short one with emoji</button>
+      <button type="button" data-n="zero">a digest with a zero byte</button>
+      <button type="button" data-n="good">a digest as base64</button>
+    </p>
+  </form>
+  <noscript><p>This page works the answer out in your browser and needs JavaScript for it.</p></noscript>
+
+  <section aria-labelledby="libs">
+    <h2 id="libs">What your library does with it</h2>
+    <table>
+      <thead><tr><th scope="col">Library</th><th scope="col">A new password</th><th scope="col">A login</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="note">“A login” is checked against a hash that is already stored, perhaps from years ago or from another library.</p>
+  </section>
+
+  <section aria-labelledby="own">
+    <h2 id="own">Try it on your own login</h2>
+    <ol>
+      <li>Make a test account with the longest name or address that your form accepts, and a short password.</li>
+      <li>Log in, but change the last letter of the password. It must not work.</li>
+      <li>Give the account a password of 73 letters. Your form should say that it is too long. If it does not, change the last letter and log in.</li>
+    </ol>
+    <p>If only step 3 lets you in, that is no emergency: somebody would have to know the first 72 bytes. If step 2 lets you in, it is one.</p>
+  </section>
+
+  <section aria-labelledby="fix">
+    <h2 id="fix">What to do</h2>
+    <ul>
+      <li><strong>Give bcrypt the password and nothing else.</strong> It makes its own salt. A user id in front adds no safety.</li>
+      <li><strong>Refuse more than 72 bytes, and count bytes.</strong> An emoji has four or more, a Turkish ş has two.</li>
+      <li><strong>If you need longer ones or a pepper,</strong> make an HMAC-SHA-256 with a secret key first and hand it over as base64. Never as raw bytes: about 12 digests in 100 have a zero byte in them.</li>
+      <li><strong>For something new, take Argon2id.</strong> It has no such limit.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="checked">
+    <h2 id="checked">Is this right?</h2>
+    <p>Eleven real programs were given random passwords, and this page has to say the same as each of them. <a href="https://github.com/cagri-yalcin/halfread#how-it-is-checked">See how it is checked</a>, or <a href="https://github.com/cagri-yalcin/halfread">use it from the command line</a>.</p>
+  </section>
+</main>
+<footer><p>HalfRead is free and open source. Made by <a href="https://github.com/cagri-yalcin">İbrahim Çağrı Yalçın</a>. Nothing you type leaves this page.</p></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
