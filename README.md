@@ -70,7 +70,7 @@ One more oddity: bcrypt repeats a short password with a zero byte in between unt
 
 `bench/engine.mjs` makes random pairs of passwords: letters of one to four bytes, raw bytes, zero bytes, many with a length near 72. Each program makes a hash from the first and is asked if the second one fits, once with its own hash and once with an old one. The tool has to give the same answer.
 
-In the largest run that was 600,000 answers of ten programs, with no difference. `htpasswd` is slower and got 24,000 of its own: the first run found that it refuses passwords from 256 bytes on, which the tool did not know, and the next ones had no difference.
+In the largest run that was 600,000 answers of ten programs, with no difference. The eleventh, `htpasswd`, is slower. There the first run found something that the tool did not know: it refuses passwords from 256 bytes on. With that added, 24,000 answers had no difference.
 
 Every push does it again with new ones: once with the versions of Ubuntu 24.04, once with the newest Ruby and Go libraries.
 
